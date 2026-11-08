@@ -118,7 +118,8 @@
     // ==========================================
     // НАСТРОЙКИ ТЕСТА (ЗАМЕНИТЕ ЗДЕСЬ ССЫЛКИ НА СВОИ)
     // ==========================================
-    
+
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxEAo_XnOSST1rCf95YHKUO-yl--BNzuI6KN0rIJN611EZZ5C5YHe4vQi44OGgNyzaggQ/exec"
     // Ссылка на главную картинку задания
     const mainImageSrc = "https://raw.githubusercontent.com/mitsiplakova-stack/cognitive-test/main/images/question1/q1_task.png";
     
@@ -215,13 +216,41 @@
         document.getElementById('test-area').style.display = 'none';
         document.getElementById('results').style.display = 'block';
         
-        document.getElementById('result-text').textContent = 
-            `Время реакции: ${reactionTime} мс\n` +
-            `Выбранный вариант: ${selectedIndex + 1}\n` +
-            `Правильно: ${isCorrect ? 'Да' : 'Нет'}`;
+        document.getElementById('result-text').textContent = "Отправка данных, пожалуйста, подождите...";
+
+        // Скрываем кнопку скачивания (она больше не нужна)
+        const downloadBtn = document.querySelector('.btn-download');
+        if(downloadBtn) downloadBtn.style.display = 'none';
+
+        // Отправляем данные в Google Таблицу
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors', // Важно для Google Apps Script
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(resultData)
+        })
+        .then(() => {
+            // Поскольку стоит mode: 'no-cors', мы не можем прочитать ответ от Google
+            // Но если запрос ушел, считаем, что всё ок
+            document.getElementById('result-text').textContent = 
+                `Спасибо! Ваши результаты успешно отправлены.\n\n` +
+                `Ваше время реакции: ${reactionTime} мс\n` +
+                `Выбранный вариант: ${selectedIndex + 1}\n` +
+                `Правильно: ${isCorrect ? 'Да' : 'Нет'}`;
+        })
+        .catch((error) => {
+            console.error('Ошибка отправки:', error);
+            document.getElementById('result-text').textContent = 
+                `Произошла ошибка при отправке данных. Пожалуйста, сделайте скриншот этого экрана и отправьте исследователю.\n\n` +
+                `Ваше время реакции: ${reactionTime} мс\n` +
+                `Выбранный вариант: ${selectedIndex + 1}\n` +
+                `Правильно: ${isCorrect ? 'Да' : 'Нет'}`;
+        });
 
         // Сохраняем в глобальную переменную для скачивания
-        window.finalResult = resultData;
+       // window.finalResult = resultData;
     }
 
     // Функция скачивания CSV
