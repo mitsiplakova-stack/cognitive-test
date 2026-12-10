@@ -1,283 +1,583 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Тест: Выбор картинки</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f9;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-        .container {
-            background-color: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            max-width: 800px;
-            width: 100%;
-            text-align: center;
-        }
-        h2 { margin-top: 0; }
-        .main-image {
-            max-width: 100%;
-            height: auto;
-            max-height: 400px;
-            margin-bottom: 30px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-        }
-        .options-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-        }
-        .option-btn {
-            background: none;
-            border: none;
-            padding: 0;
-            cursor: pointer;
-            transition: transform 0.1s;
-        }
-        .option-btn img {
-            width: 100%;
-            height: auto;
-            border: 2px solid #ccc;
-            border-radius: 8px;
-            display: block;
-        }
-        .option-btn:hover img {
-            border-color: #007bff;
-            transform: scale(1.02);
-        }
-        #loading {
-            font-size: 1.2em;
-            color: #555;
-        }
-        #results {
-            display: none;
-            text-align: left;
-        }
-        #results pre {
-            background: #f4f4f4;
-            padding: 15px;
-            border-radius: 5px;
-            overflow-x: auto;
-        }
-        .btn-download {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 10px 20px;
-            background-color: #28a745;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-            border: none;
-            cursor: pointer;
-            font-size: 16px;
-        }
-        .btn-download:hover { background-color: #218838; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Когнитивный тест</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f9;
+    margin: 0; padding: 20px;
+    display: flex; justify-content: center; align-items: flex-start;
+    min-height: 100vh;
+  }
+  .container {
+    background: #fff; padding: 30px; border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    max-width: 900px; width: 100%;
+  }
+  h2 { margin-top: 0; text-align: center; }
+  .hidden { display: none !important; }
+
+  /* --- Авторизация --- */
+  .auth-form { max-width: 400px; margin: 0 auto; }
+  .auth-form label { display: block; margin: 15px 0 5px; font-weight: bold; }
+  .auth-form input {
+    width: 100%; padding: 10px; font-size: 16px;
+    border: 1px solid #ccc; border-radius: 6px;
+  }
+  .btn-primary {
+    display: block; width: 100%; margin-top: 25px;
+    padding: 12px; font-size: 16px; cursor: pointer;
+    background: #007bff; color: #fff; border: none; border-radius: 6px;
+  }
+  .btn-primary:hover { background: #0069d9; }
+  .btn-primary:disabled { background: #999; cursor: not-allowed; }
+
+  /* --- Вопрос --- */
+  .main-image {
+    max-width: 100%; height: auto; max-height: 400px;
+    margin: 0 auto 25px; display: block;
+    border: 2px solid #ddd; border-radius: 8px;
+  }
+  .options-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px;
+  }
+  .option-btn {
+    background: none; border: none; padding: 0; cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .option-btn img {
+    width: 100%; height: auto; border: 2px solid #ccc;
+    border-radius: 8px; display: block;
+  }
+  .option-btn:hover img { border-color: #007bff; transform: scale(1.02); }
+
+  /* --- Буквенные варианты (уровень 3) --- */
+  .letters-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;
+    max-width: 600px; margin: 0 auto;
+  }
+  .letter-btn {
+    padding: 25px 0; font-size: 28px; font-weight: bold;
+    border: 2px solid #ccc; border-radius: 8px;
+    background: #fafafa; cursor: pointer; transition: all 0.15s;
+  }
+  .letter-btn:hover { border-color: #007bff; background: #eaf4ff; }
+
+  /* --- Оценка субшкал --- */
+  .scale-block { margin: 25px 0; }
+  .scale-block label {
+    display: block; font-weight: bold; margin-bottom: 8px;
+  }
+  .scale-row {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .scale-row input[type="range"] { flex: 1; }
+  .scale-value {
+    min-width: 40px; text-align: center; font-weight: bold;
+    background: #eef; padding: 4px 8px; border-radius: 4px;
+  }
+  .scale-hint {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: #666; margin-top: 4px;
+  }
+
+  /* --- Парные сравнения --- */
+  .pair-block {
+    margin: 25px 0; padding: 20px;
+    background: #f9f9fc; border-radius: 8px;
+    border: 1px solid #e0e0e8;
+  }
+  .pair-block p { margin: 0 0 15px; font-weight: bold; }
+  .pair-buttons { display: flex; gap: 15px; }
+  .pair-buttons button {
+    flex: 1; padding: 15px; font-size: 16px; cursor: pointer;
+    border: 2px solid #ccc; border-radius: 6px; background: #fff;
+    transition: all 0.15s;
+  }
+  .pair-buttons button:hover { border-color: #007bff; background: #eaf4ff; }
+  .pair-buttons button.selected {
+    border-color: #007bff; background: #007bff; color: #fff;
+  }
+
+  /* --- Результаты --- */
+  #result-text { white-space: pre-wrap; background: #f4f4f4;
+    padding: 15px; border-radius: 5px; }
+</style>
 </head>
 <body>
 
 <div class="container">
-    <!-- Экран загрузки -->
-    <div id="loading">
-        <h2>Загрузка картинок...</h2>
-        <p>Пожалуйста, подождите. Таймер начнется только после загрузки.</p>
+
+  <!-- ================= АВТОРИЗАЦИЯ ================= -->
+  <div id="auth-screen">
+    <h2>Введите данные участника</h2>
+    <div class="auth-form">
+      <label for="fio">ФИО</label>
+      <input type="text" id="fio" placeholder="Иванов Иван Иванович" required>
+      <label for="nickname">Никнейм</label>
+      <input type="text" id="nickname" placeholder="ivan_ivanov" required>
+      <button class="btn-primary" id="start-btn" onclick="startTest()">Начать тест</button>
+    </div>
+  </div>
+
+  <!-- ================= ЗАГРУЗКА ================= -->
+  <div id="loading-screen" class="hidden">
+    <h2>Загрузка...</h2>
+    <p style="text-align:center;color:#555;">Пожалуйста, подождите.</p>
+  </div>
+
+  <!-- ================= ВОПРОС ================= -->
+  <div id="question-screen" class="hidden">
+    <h2 id="question-title">Выберите правильный вариант</h2>
+    <img id="main-image" class="main-image" src="" alt="Задание">
+    <div class="options-grid" id="options-container"></div>
+    <div class="letters-grid hidden" id="letters-container"></div>
+  </div>
+
+  <!-- ================= ОЦЕНКА СУБШКАЛ ================= -->
+  <div id="scale-screen" class="hidden">
+    <h2>Оцените, насколько тяжело вам дался этот блок</h2>
+    <p style="text-align:center;color:#666;">Шкала от 0 (очень низкий уровень) до 20 (очень высокий)</p>
+
+    <div class="scale-block">
+      <label for="scale-mental">Умственная нагрузка</label>
+      <div class="scale-row">
+        <input type="range" id="scale-mental" min="0" max="20" step="1" value="10"
+               oninput="updateScale('mental')">
+        <span class="scale-value" id="val-mental">10</span>
+      </div>
+      <div class="scale-hint"><span>0 — очень низкая</span><span>20 — очень высокая</span></div>
     </div>
 
-    <!-- Экран теста -->
-    <div id="test-area" style="display: none;">
-        <h2>Выберите правильный вариант</h2>
-        <!-- ГЛАВНАЯ КАРТИНКА (ЗАМЕНИТЕ ССЫЛКУ) -->
-        <img id="main-image" class="main-image" src="" alt="Задание">
-        
-        <div class="options-grid" id="options-container">
-            <!-- Кнопки с вариантами будут сгенерированы через JS -->
-        </div>
+    <div class="scale-block">
+      <label for="scale-time">Давление времени</label>
+      <div class="scale-row">
+        <input type="range" id="scale-time" min="0" max="20" step="1" value="10"
+               oninput="updateScale('time')">
+        <span class="scale-value" id="val-time">10</span>
+      </div>
+      <div class="scale-hint"><span>0 — очень низкое</span><span>20 — очень высокое</span></div>
     </div>
 
-    <!-- Экран результатов -->
-    <div id="results">
-        <h2>Спасибо за участие!</h2>
-        <p>Ваши результаты сохранены в формате CSV.</p>
-        <pre id="result-text"></pre>
-        <button class="btn-download" onclick="downloadCSV()">Скачать CSV</button>
+    <div class="scale-block">
+      <label for="scale-effort">Усилие</label>
+      <div class="scale-row">
+        <input type="range" id="scale-effort" min="0" max="20" step="1" value="10"
+               oninput="updateScale('effort')">
+        <span class="scale-value" id="val-effort">10</span>
+      </div>
+      <div class="scale-hint"><span>0 — очень низкое</span><span>20 — очень высокое</span></div>
     </div>
+
+    <button class="btn-primary" onclick="submitScale()">Продолжить</button>
+  </div>
+
+  <!-- ================= ПАРНЫЕ СРАВНЕНИЯ ================= -->
+  <div id="pair-screen" class="hidden">
+    <h2>Сравнение субшкал</h2>
+    <p style="text-align:center;color:#666;">
+      В каждой паре выберите ту субшкалу, которая в большей степени повлияла на нагрузку
+      при выполнении всех задач.
+    </p>
+    <div id="pairs-container"></div>
+    <button class="btn-primary" id="finish-btn" onclick="finishTest()" disabled>
+      Завершить тест
+    </button>
+  </div>
+
+  <!-- ================= РЕЗУЛЬТАТ ================= -->
+  <div id="result-screen" class="hidden">
+    <h2>Спасибо за участие!</h2>
+    <pre id="result-text"></pre>
+  </div>
+
 </div>
 
 <script>
-    // ==========================================
-    // НАСТРОЙКИ ТЕСТА (ЗАМЕНИТЕ ЗДЕСЬ ССЫЛКИ НА СВОИ)
-    // ==========================================
+/* ============================================================
+   НАСТРОЙКИ — ЗАМЕНИТЕ НА СВОИ
+   ============================================================ */
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/ВАШ_ID/exec";
 
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxEAo_XnOSST1rCf95YHKUO-yl--BNzuI6KN0rIJN611EZZ5C5YHe4vQi44OGgNyzaggQ/exec"
-    // Ссылка на главную картинку задания
-    const mainImageSrc = "https://raw.githubusercontent.com/mitsiplakova-stack/cognitive-test/main/images/question1/q1_task.png";
-    
-    // Варианты ответа (6 картинок)
-    const options = [
-        { src: "https://raw.githubusercontent.com/mitsiplakova-stack/cognitive-test/main/images/question1/q1_answer1.png", correct: false },
-        { src: "https://raw.githubusercontent.com/mitsiplakova-stack/cognitive-test/main/images/question1/q1_answer2.png", correct: false  }, 
-        { src: "https://raw.githubusercontent.com/mitsiplakova-stack/cognitive-test/main/images/question1/q1_answer3.png", correct: false },
-        { src: "https://raw.githubusercontent.com/mitsiplakova-stack/cognitive-test/main/images/question1/q1_answer4.png", correct: true },
-        { src: "https://raw.githubusercontent.com/mitsiplakova-stack/cognitive-test/main/images/question1/q1_answer5.png", correct: false },
-        { src: "https://raw.githubusercontent.com/mitsiplakova-stack/cognitive-test/main/images/question1/q1_answer6.png", correct: false }
-    ];
+const BASE = "https://raw.githubusercontent.com/mitsiplakova-stack/cognitive-test/main/images";
 
-    // ==========================================
-    // ЛОГИКА ТЕСТА (НЕ МЕНЯЙТЕ БЕЗ НЕОБХОДИМОСТИ)
-    // ==========================================
+// Уровни: 3 уровня × 3 вопроса.
+// levelType: "images" (6 картинок) | "letters" (7 букв A–G)
+const LEVELS = [
+  {
+    levelType: "images",
+    questions: [
+      { task: `${BASE}/level1/q1_task.png`,
+        answers: [`${BASE}/level1/q1_a1.png`,`${BASE}/level1/q1_a2.png`,`${BASE}/level1/q1_a3.png`,
+                  `${BASE}/level1/q1_a4.png`,`${BASE}/level1/q1_a5.png`,`${BASE}/level1/q1_a6.png`],
+        correct: 4 }, // индекс правильного (0-based) — ЗАМЕНИТЕ
+      { task: `${BASE}/level1/q2_task.png`,
+        answers: [`${BASE}/level1/q2_a1.png`,`${BASE}/level1/q2_a2.png`,`${BASE}/level1/q2_a3.png`,
+                  `${BASE}/level1/q2_a4.png`,`${BASE}/level1/q2_a5.png`,`${BASE}/level1/q2_a6.png`],
+        correct: 1 },
+      { task: `${BASE}/level1/q3_task.png`,
+        answers: [`${BASE}/level1/q3_a1.png`,`${BASE}/level1/q3_a2.png`,`${BASE}/level1/q3_a3.png`,
+                  `${BASE}/level1/q3_a4.png`,`${BASE}/level1/q3_a5.png`,`${BASE}/level1/q3_a6.png`],
+        correct: 0 }
+    ]
+  },
+  {
+    levelType: "images",
+    questions: [
+      { task: `${BASE}/level2/q1_task.png`,
+        answers: [`${BASE}/level2/q1_a1.png`,`${BASE}/level2/q1_a2.png`,`${BASE}/level2/q1_a3.png`,
+                  `${BASE}/level2/q1_a4.png`,`${BASE}/level2/q1_a5.png`,`${BASE}/level2/q1_a6.png`],
+        correct: 2 },
+      { task: `${BASE}/level2/q2_task.png`,
+        answers: [`${BASE}/level2/q2_a1.png`,`${BASE}/level2/q2_a2.png`,`${BASE}/level2/q2_a3.png`,
+                  `${BASE}/level2/q2_a4.png`,`${BASE}/level2/q2_a5.png`,`${BASE}/level2/q2_a6.png`],
+        correct: 5 },
+      { task: `${BASE}/level2/q3_task.png`,
+        answers: [`${BASE}/level2/q3_a1.png`,`${BASE}/level2/q3_a2.png`,`${BASE}/level2/q3_a3.png`,
+                  `${BASE}/level2/q3_a4.png`,`${BASE}/level2/q3_a5.png`,`${BASE}/level2/q3_a6.png`],
+        correct: 3 }
+    ]
+  },
+  {
+    levelType: "letters",
+    questions: [
+      { task: `${BASE}/level3/q1_task.png`, correct: 2 }, // 0=A,1=B,2=C...6=G
+      { task: `${BASE}/level3/q2_task.png`, correct: 5 },
+      { task: `${BASE}/level3/q3_task.png`, correct: 0 }
+    ]
+  }
+];
 
-    let startTime = 0;
-    let testFinished = false;
+const LETTERS = ['A','B','C','D','E','F','G'];
 
-    // Функция предзагрузки картинок
-    function preloadImages(urls) {
-        return Promise.all(urls.map(url => {
-            return new Promise((resolve, reject) => {
-                const img = new Image();
-                img.onload = () => resolve(url);
-                img.onerror = () => reject(new Error(`Ошибка загрузки: ${url}`));
-                img.src = url;
-            });
-        }));
-    }
+/* ============================================================
+   СОСТОЯНИЕ
+   ============================================================ */
+const sessionId = (crypto.randomUUID ? crypto.randomUUID()
+                : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2));
 
-    // Инициализация теста
-    async function initTest() {
-        const allUrls = [mainImageSrc, ...options.map(o => o.src)];
+let participant = { fio: '', nickname: '' };
 
-        try {
-            // Ждем загрузки всех картинок
-            await preloadImages(allUrls);
-            
-            // Скрываем экран загрузки, показываем тест
-            document.getElementById('loading').style.display = 'none';
-            document.getElementById('test-area').style.display = 'block';
+let currentLevel = 0;       // 0..2
+let currentQuestion = 0;    // 0..2
+let questionStart = 0;
 
-            // Устанавливаем главную картинку
-            document.getElementById('main-image').src = mainImageSrc;
+// результаты по вопросам
+let questionResults = [];   // {level, question, time_ms, selected, correct, is_correct}
 
-            // Генерируем кнопки с вариантами
-            const container = document.getElementById('options-container');
-            options.forEach((opt, index) => {
-                const btn = document.createElement('button');
-                btn.className = 'option-btn';
-                btn.onclick = () => handleAnswer(index);
-                
-                const img = document.createElement('img');
-                img.src = opt.src;
-                img.alt = `Вариант ${index + 1}`;
-                
-                btn.appendChild(img);
-                container.appendChild(btn);
-            });
+// результаты по субшкалам для каждого уровня
+let levelScales = [];       // {mental, time, effort} × 3
 
-            // ВАЖНО: Запускаем таймер ИМЕННО ПОСЛЕ того, как картинки отрисованы на экране
-            // Используем requestAnimationFrame + небольшой таймаут для гарантии отрисовки
-            requestAnimationFrame(() => {
-                setTimeout(() => {
-                    startTime = Date.now();
-                    console.log("Таймер запущен!");
-                }, 50); 
-            });
+// парные сравнения
+let pairWins = { mental: 0, time: 0, effort: 0 };
+const PAIRS = [
+  ['mental', 'time'],
+  ['mental', 'effort'],
+  ['time',   'effort']
+];
+let pairAnswers = [];       // ['mental'|'time'|'effort', ...]
+let pairIndex = 0;
 
-        } catch (error) {
-            document.getElementById('loading').innerHTML = `<h2 style="color: red;">Ошибка</h2><p>${error.message}</p>`;
-        }
-    }
+let timerStart = 0;
 
-    // Обработка ответа
-    function handleAnswer(selectedIndex) {
-        if (testFinished) return; // Защита от двойного клика
-        testFinished = true;
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+function $(id) { return document.getElementById(id); }
+function show(id) {
+  ['auth-screen','loading-screen','question-screen','scale-screen','pair-screen','result-screen']
+    .forEach(s => $(s).classList.add('hidden'));
+  $(id).classList.remove('hidden');
+}
 
-        const endTime = Date.now();
-        const reactionTime = endTime - startTime; // Время в миллисекундах
-        const isCorrect = options[selectedIndex].correct;
+function preloadImages(urls) {
+  return Promise.all(urls.map(url => new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => res(url);
+    img.onerror = () => rej(new Error('Ошибка загрузки: ' + url));
+    img.src = url;
+  })));
+}
 
-        // Формируем результат
-        const resultData = {
-            time_ms: reactionTime,
-            selected_option: selectedIndex + 1,
-            is_correct: isCorrect ? 1 : 0
-        };
+function collectAllUrls() {
+  const urls = [];
+  LEVELS.forEach(lvl => lvl.questions.forEach(q => {
+    urls.push(q.task);
+    if (q.answers) urls.push(...q.answers);
+  }));
+  return urls;
+}
 
-        // Показываем результаты
-        document.getElementById('test-area').style.display = 'none';
-        document.getElementById('results').style.display = 'block';
-        
-        document.getElementById('result-text').textContent = "Отправка данных, пожалуйста, подождите...";
+/* ============================================================
+   АВТОРИЗАЦИЯ
+   ============================================================ */
+async function startTest() {
+  const fio = $('fio').value.trim();
+  const nickname = $('nickname').value.trim();
 
-        // Скрываем кнопку скачивания (она больше не нужна)
-        const downloadBtn = document.querySelector('.btn-download');
-        if(downloadBtn) downloadBtn.style.display = 'none';
+  if (!fio || !nickname) {
+    alert('Пожалуйста, заполните ФИО и никнейм.');
+    return;
+  }
 
-        // Отправляем данные в Google Таблицу
-        fetch(GOOGLE_SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors', // Важно для Google Apps Script
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(resultData)
-        })
-        .then(() => {
-            // Поскольку стоит mode: 'no-cors', мы не можем прочитать ответ от Google
-            // Но если запрос ушел, считаем, что всё ок
-            document.getElementById('result-text').textContent = 
-                `Спасибо! Ваши результаты успешно отправлены.\n\n` +
-                `Ваше время реакции: ${reactionTime} мс\n` +
-                `Выбранный вариант: ${selectedIndex + 1}\n` +
-                `Правильно: ${isCorrect ? 'Да' : 'Нет'}`;
-        })
-        .catch((error) => {
-            console.error('Ошибка отправки:', error);
-            document.getElementById('result-text').textContent = 
-                `Произошла ошибка при отправке данных. Пожалуйста, сделайте скриншот этого экрана и отправьте исследователю.\n\n` +
-                `Ваше время реакции: ${reactionTime} мс\n` +
-                `Выбранный вариант: ${selectedIndex + 1}\n` +
-                `Правильно: ${isCorrect ? 'Да' : 'Нет'}`;
-        });
+  participant = { fio, nickname };
 
-        // Сохраняем в глобальную переменную для скачивания
-       // window.finalResult = resultData;
-    }
+  // Проверяем, что все картинки загружены (для буквенных уровней — только task)
+  show('loading-screen');
+  try {
+    await preloadImages(collectAllUrls());
+  } catch (err) {
+    show('auth-screen');
+    alert('Не удалось загрузить картинки: ' + err.message +
+          '\nПроверьте ссылки в настройках.');
+    return;
+  }
 
-    // Функция скачивания CSV
-    function downloadCSV() {
-        if (!window.finalResult) return;
+  currentLevel = 0;
+  currentQuestion = 0;
+  questionResults = [];
+  levelScales = [];
+  pairWins = { mental: 0, time: 0, effort: 0 };
+  pairAnswers = [];
+  pairIndex = 0;
 
-        const data = window.finalResult;
-        const csvContent = "time_ms,selected_option,is_correct\n" + 
-                           `${data.time_ms},${data.selected_option},${data.is_correct}`;
+  show('question-screen');
+  renderQuestion();
+}
 
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement("a");
-        const url = URL.createObjectURL(blob);
-        
-        link.setAttribute("href", url);
-        link.setAttribute("download", "test_result.csv");
-        link.style.visibility = 'hidden';
-        
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    }
+/* ============================================================
+   ВОПРОСЫ
+   ============================================================ */
+function renderQuestion() {
+  const level = LEVELS[currentLevel];
+  const q = level.questions[currentQuestion];
 
-    // Запуск при загрузке страницы
-    window.onload = initTest;
+  $('question-title').textContent = 'Выберите правильный вариант';
+  $('main-image').src = q.task;
 
+  const optionsBox = $('options-container');
+  const lettersBox = $('letters-container');
+  optionsBox.innerHTML = '';
+  lettersBox.innerHTML = '';
+
+  if (level.levelType === 'images') {
+    optionsBox.classList.remove('hidden');
+    lettersBox.classList.add('hidden');
+    q.answers.forEach((src, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.onclick = () => handleAnswer(idx);
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = 'Вариант ' + (idx + 1);
+      btn.appendChild(img);
+      optionsBox.appendChild(btn);
+    });
+  } else {
+    optionsBox.classList.add('hidden');
+    lettersBox.classList.remove('hidden');
+    LETTERS.forEach((letter, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'letter-btn';
+      btn.textContent = letter;
+      btn.onclick = () => handleAnswer(idx);
+      lettersBox.appendChild(btn);
+    });
+  }
+
+  // Таймер стартует после отрисовки
+  requestAnimationFrame(() => setTimeout(() => {
+    questionStart = performance.now();
+  }, 50));
+}
+
+function handleAnswer(selectedIdx) {
+  const level = LEVELS[currentLevel];
+  const q = level.questions[currentQuestion];
+
+  const now = performance.now();
+  const reactionTime = Math.round(now - questionStart);
+  const isCorrect = selectedIdx === q.correct;
+
+  questionResults.push({
+    level: currentLevel + 1,
+    question: currentQuestion + 1,
+    time_ms: reactionTime,
+    selected: selectedIdx + 1,
+    is_correct: isCorrect ? 1 : 0
+  });
+
+  // Следующий вопрос / переход к шкале
+  if (currentQuestion < level.questions.length - 1) {
+    currentQuestion++;
+    renderQuestion();
+  } else {
+    // Конец уровня — оценка субшкал
+    currentQuestion = 0;
+    openScaleScreen();
+  }
+}
+
+/* ============================================================
+   ОЦЕНКА СУБШКАЛ (0–20)
+   ============================================================ */
+function openScaleScreen() {
+  $('scale-mental').value = 10;
+  $('scale-time').value = 10;
+  $('scale-effort').value = 10;
+  updateScale('mental');
+  updateScale('time');
+  updateScale('effort');
+  show('scale-screen');
+}
+
+function updateScale(key) {
+  $(`val-${key}`).textContent = $(`scale-${key}`).value;
+}
+
+function submitScale() {
+  levelScales.push({
+    mental: +$('scale-mental').value,
+    time:   +$('scale-time').value,
+    effort: +$('scale-effort').value
+  });
+
+  currentLevel++;
+
+  if (currentLevel < LEVELS.length) {
+    show('question-screen');
+    renderQuestion();
+  } else {
+    // Все уровни пройдены — парные сравнения
+    openPairScreen();
+  }
+}
+
+/* ============================================================
+   ПАРНЫЕ СРАВНЕНИЯ
+   ============================================================ */
+const SUBSCALE_NAMES = {
+  mental: 'Умственная нагрузка',
+  time:   'Давление времени',
+  effort: 'Усилие'
+};
+
+function openPairScreen() {
+  pairIndex = 0;
+  pairAnswers = [];
+  pairWins = { mental: 0, time: 0, effort: 0 };
+  $('finish-btn').disabled = true;
+  renderPair();
+  show('pair-screen');
+}
+
+function renderPair() {
+  const box = $('pairs-container');
+  box.innerHTML = '';
+
+  if (pairIndex >= PAIRS.length) {
+    $('finish-btn').disabled = false;
+    return;
+  }
+
+  const [a, b] = PAIRS[pairIndex];
+  const block = document.createElement('div');
+  block.className = 'pair-block';
+  block.innerHTML = `<p>Пара ${pairIndex + 1} из ${PAIRS.length}</p>`;
+
+  const btns = document.createElement('div');
+  btns.className = 'pair-buttons';
+
+  [a, b].forEach(key => {
+    const btn = document.createElement('button');
+    btn.textContent = SUBSCALE_NAMES[key];
+    btn.onclick = () => {
+      pairAnswers.push(key);
+      pairWins[key]++;
+      pairIndex++;
+      renderPair();
+    };
+    btns.appendChild(btn);
+  });
+
+  block.appendChild(btns);
+  box.appendChild(block);
+}
+
+/* ============================================================
+   ФИНАЛ И ОТПРАВКА
+   ============================================================ */
+async function finishTest() {
+  if (pairAnswers.length < PAIRS.length) return;
+
+  // Считаем итоговый балл NASA-TLX (урезанный, 3 субшкалы) по каждому уровню
+  // Формула: Σ(w_i * r_i) / (сумма весов) — нормировка на 0..100
+  const totalWins = pairWins.mental + pairWins.time + pairWins.effort;
+  const normWins = totalWins > 0
+    ? { mental: pairWins.mental / totalWins,
+        time:   pairWins.time   / totalWins,
+        effort: pairWins.effort / totalWins }
+    : { mental: 1/3, time: 1/3, effort: 1/3 };
+
+  const tlxPerLevel = levelScales.map(s => {
+    // r_i нормируем из 0..20 в 0..100
+    const r = {
+      mental: s.mental * 5,
+      time:   s.time   * 5,
+      effort: s.effort * 5
+    };
+    return Math.round(
+      normWins.mental * r.mental +
+      normWins.time   * r.time   +
+      normWins.effort * r.effort
+    );
+  });
+
+  const avgTlx = Math.round(tlxPerLevel.reduce((a,b) => a+b, 0) / tlxPerLevel.length);
+
+  // Собираем итоговый payload
+  const payload = {
+    session_id: sessionId,
+    timestamp: new Date().toISOString(),
+    fio: participant.fio,
+    nickname: participant.nickname,
+    questions: questionResults,
+    level_scales: levelScales,
+    pair_answers: pairAnswers,
+    pair_wins: pairWins,
+    tlx_per_level: tlxPerLevel,
+    tlx_avg: avgTlx,
+    total_time_ms: questionResults.reduce((a, q) => a + q.time_ms, 0),
+    total_errors: questionResults.filter(q => !q.is_correct).length
+  };
+
+  show('result-screen');
+  $('result-text').textContent = 'Отправка данных...';
+
+  try {
+    // no-cors — не читаем ответ, но гарантируем отправку
+    await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: JSON.stringify(payload)
+    });
+
+    $('result-text').textContent =
+      'Спасибо! Ваши результаты отправлены.\n\n' +
+      `Общее время: ${(payload.total_time_ms / 1000).toFixed(1)} с\n` +
+      `Ошибок: ${payload.total_errors} из ${questionResults.length}\n` +
+      `Средний NASA-TLX: ${avgTlx} / 100\n\n` +
+      'Если хотите сохранить копию — сделайте скриншот.';
+  } catch (err) {
+    $('result-text').textContent =
+      'Ошибка отправки. Пожалуйста, сделайте скриншот этого экрана:\n\n' +
+      JSON.stringify(payload, null, 2);
+  }
+}
 </script>
-
 </body>
 </html>
