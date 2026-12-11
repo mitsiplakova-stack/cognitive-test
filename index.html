@@ -201,7 +201,7 @@
     <button class="btn-primary" onclick="submitScale()">Продолжить</button>
   </div>
 
-  <!-- ================= ПАРНЫЕ СРАВНЕНИЯ ================= -->
+  <!-- Парные сравнения -->
   <div id="pair-screen" class="hidden">
     <h2>Сравнение субшкал</h2>
     <p style="text-align:center;color:#666;">
@@ -214,7 +214,7 @@
     </button>
   </div>
 
-  <!-- ================= РЕЗУЛЬТАТ ================= -->
+  <!-- Результат -->
   <div id="result-screen" class="hidden">
     <h2>Спасибо за участие!</h2>
     <pre id="result-text"></pre>
@@ -223,9 +223,7 @@
 </div>
 
 <script>
-/* ============================================================
-   НАСТРОЙКИ — ЗАМЕНИТЕ НА СВОИ
-   ============================================================ */
+
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJqakrXyvcIc-StovYPsKTnOY9to2qSVYIpR0Eoiy7-944L36AyJNxvE8fYdD9TC-KaQ/exec";
 
 const BASE = "https://raw.githubusercontent.com/mitsiplakova-stack/cognitive-test/main/images";
@@ -581,7 +579,7 @@ async function finishTest() {
   };
 
   show('result-screen');
-  $('result-text').textContent = 'Отправка данных...';
+  $('result-text').textContent = 'Отправка данных... Пожалуйста, подождите, не закрывайте страницу!';
 
   try {
     // no-cors — не читаем ответ, но гарантируем отправку
@@ -595,8 +593,7 @@ async function finishTest() {
       'Спасибо! Ваши результаты отправлены.\n\n' +
       `Общее время: ${(payload.total_time_ms / 1000).toFixed(1)} с\n` +
       `Ошибок: ${payload.total_errors} из ${questionResults.length}\n` +
-      `Средний NASA-TLX: ${avgTlx} / 100\n\n` +
-      'Если хотите сохранить копию — сделайте скриншот.';
+      `Средний NASA-TLX: ${avgTlx} / 100\n\n`;
   } catch (err) {
     $('result-text').textContent =
       'Ошибка отправки. Пожалуйста, сделайте скриншот этого экрана:\n\n' +
