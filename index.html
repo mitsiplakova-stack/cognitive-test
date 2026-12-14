@@ -228,7 +228,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzJqakrXyvcIc
 
 const BASE = "https://raw.githubusercontent.com/mitsiplakova-stack/cognitive-test/main/images";
 
-// Уровни: 3 уровня × 3 вопроса.
+// Уровни: 3 уровня на 3 вопроса.
 // levelType: "images" (6 картинок) | "letters" (7 букв A–G)
 const LEVELS = [
   {
@@ -237,7 +237,7 @@ const LEVELS = [
       { task: `${BASE}/level1/q1_task.png`,
         answers: [`${BASE}/level1/q1_a1.png`,`${BASE}/level1/q1_a2.png`,`${BASE}/level1/q1_a3.png`,
                   `${BASE}/level1/q1_a4.png`,`${BASE}/level1/q1_a5.png`,`${BASE}/level1/q1_a6.png`],
-        correct: 5 }, // индекс правильного (0-based) — ЗАМЕНИТЕ
+        correct: 5 }, 
       { task: `${BASE}/level1/q2_task.png`,
         answers: [`${BASE}/level1/q2_a1.png`,`${BASE}/level1/q2_a2.png`,`${BASE}/level1/q2_a3.png`,
                   `${BASE}/level1/q2_a4.png`,`${BASE}/level1/q2_a5.png`,`${BASE}/level1/q2_a6.png`],
