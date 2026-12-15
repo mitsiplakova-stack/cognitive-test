@@ -36,6 +36,16 @@
   .btn-primary:hover { background: #0069d9; }
   .btn-primary:disabled { background: #999; cursor: not-allowed; }
 
+  /* Инструкция */
+  #instruction-text {
+    max-width: 700px;
+    margin: 0 auto 25px;
+    text-align: center;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #333;
+  }
+
   /* Вопрос */
  .main-image {
   max-width: 100%;
@@ -97,6 +107,10 @@
   .scale-block label {
     display: block; font-weight: bold; margin-bottom: 8px;
   }
+  .scale-desc {
+    font-size: 13px; color: #666; margin: 0 0 8px;
+    line-height: 1.4;
+  }
   .scale-row {
     display: flex; align-items: center; gap: 12px;
   }
@@ -155,9 +169,16 @@
     <p style="text-align:center;color:#555;">Пожалуйста, подождите.</p>
   </div>
 
+  <!-- Инструкция перед уровнем -->
+  <div id="instruction-screen" class="hidden">
+    <h2 id="instruction-title">Инструкция</h2>
+    <p id="instruction-text"></p>
+    <button class="btn-primary" onclick="startLevel()">Начать уровень</button>
+  </div>
+
   <!-- Вопрос -->
   <div id="question-screen" class="hidden">
-    <h2 id="question-title">Выберите правильный вариант</h2>
+    <h2 id="question-title">Выберите подходящую фигуру</h2>
     <img id="main-image" class="main-image" src="" alt="Задание">
     <div class="options-grid" id="options-container"></div>
     <div class="letters-grid hidden" id="letters-container"></div>
@@ -170,6 +191,10 @@
 
     <div class="scale-block">
       <label for="scale-mental">Умственная нагрузка</label>
+      <p class="scale-desc">
+        Насколько интенсивно пришлось думать, воспринимать информацию,
+        запоминать и искать правила.
+      </p>
       <div class="scale-row">
         <input type="range" id="scale-mental" min="0" max="20" step="1" value="10"
                oninput="updateScale('mental')">
@@ -180,6 +205,9 @@
 
     <div class="scale-block">
       <label for="scale-time">Давление времени</label>
+      <p class="scale-desc">
+        Насколько сильно вы ощущали нехватку времени и спешку.
+      </p>
       <div class="scale-row">
         <input type="range" id="scale-time" min="0" max="20" step="1" value="10"
                oninput="updateScale('time')">
@@ -190,6 +218,10 @@
 
     <div class="scale-block">
       <label for="scale-effort">Усилие</label>
+      <p class="scale-desc">
+        Насколько тяжело вам пришлось работать — сколько волевого напряжения
+        потребовалось, чтобы не сдаться и довести задачу до конца.
+      </p>
       <div class="scale-row">
         <input type="range" id="scale-effort" min="0" max="20" step="1" value="10"
                oninput="updateScale('effort')">
@@ -237,7 +269,7 @@ const LEVELS = [
       { task: `${BASE}/level1/q1_task.png`,
         answers: [`${BASE}/level1/q1_a1.png`,`${BASE}/level1/q1_a2.png`,`${BASE}/level1/q1_a3.png`,
                   `${BASE}/level1/q1_a4.png`,`${BASE}/level1/q1_a5.png`,`${BASE}/level1/q1_a6.png`],
-        correct: 5 }, 
+        correct: 5 },
       { task: `${BASE}/level1/q2_task.png`,
         answers: [`${BASE}/level1/q2_a1.png`,`${BASE}/level1/q2_a2.png`,`${BASE}/level1/q2_a3.png`,
                   `${BASE}/level1/q2_a4.png`,`${BASE}/level1/q2_a5.png`,`${BASE}/level1/q2_a6.png`],
@@ -277,6 +309,21 @@ const LEVELS = [
 
 const LETTERS = ['A','B','C','D','E','F','G'];
 
+const INSTRUCTIONS = [
+  {
+    
+    text: 'В данном разделе вам будут представлены квадраты 3 на 3 с абстрактными фигурами. Одна ячейка (нижняя правая) пуста. Определите правило, по которому меняются фигуры, и выберите подходящую фигуру из вариантов ниже.'
+  },
+  {
+   
+    text: 'В данном разделе вам будут представлены квадраты 3 на 3 с абстрактными фигурами. Фигуры меняются по нескольким скрытым правилам одновременно. Определите эти правила и выберите фигуру, которая должна стоять в пустой ячейке.'
+  },
+  {
+  
+    text: 'В данном разделе в каждом вопросе вам будет представлен куб и 6 вариантов его вращения. Среди вариантов может быть ровно один правильный, а может не быть ни одного. Выберите возможный вариант вращения куба. Если ни один вариант не подходит — выберите «Ни один из кубов не может быть вариантом поворота» (буква D).'
+  }
+];
+
 /* Состояние сессии */
 const sessionId = (crypto.randomUUID ? crypto.randomUUID()
                 : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2));
@@ -303,12 +350,11 @@ const PAIRS = [
 let pairAnswers = [];       // ['mental'|'time'|'effort', ...]
 let pairIndex = 0;
 
-let timerStart = 0;
-
 /* Утилиты */
 function $(id) { return document.getElementById(id); }
 function show(id) {
-  ['auth-screen','loading-screen','question-screen','scale-screen','pair-screen','result-screen']
+  ['auth-screen','loading-screen','instruction-screen','question-screen',
+   'scale-screen','pair-screen','result-screen']
     .forEach(s => $(s).classList.add('hidden'));
   $(id).classList.remove('hidden');
 }
@@ -362,6 +408,18 @@ async function startTest() {
   pairAnswers = [];
   pairIndex = 0;
 
+  openInstruction();
+}
+
+/* Инструкция перед уровнем */
+function openInstruction() {
+  const instr = INSTRUCTIONS[currentLevel];
+  $('instruction-title').textContent = instr.title;
+  $('instruction-text').textContent = instr.text;
+  show('instruction-screen');
+}
+
+function startLevel() {
   show('question-screen');
   renderQuestion();
 }
@@ -371,7 +429,11 @@ function renderQuestion() {
   const level = LEVELS[currentLevel];
   const q = level.questions[currentQuestion];
 
-  $('question-title').textContent = 'Выберите правильный вариант';
+  $('question-title').textContent =
+    level.levelType === 'letters'
+      ? 'Выберите возможный вариант вращения куба'
+      : 'Выберите подходящую фигуру';
+
   $('main-image').src = q.task;
 
   const optionsBox = $('options-container');
@@ -385,6 +447,7 @@ function renderQuestion() {
     q.answers.forEach((src, idx) => {
       const btn = document.createElement('button');
       btn.className = 'option-btn';
+      btn.setAttribute('aria-label', 'Вариант ' + (idx + 1));
       btn.onclick = () => handleAnswer(idx);
       const img = document.createElement('img');
       img.src = src;
@@ -462,8 +525,7 @@ function submitScale() {
   currentLevel++;
 
   if (currentLevel < LEVELS.length) {
-    show('question-screen');
-    renderQuestion();
+    openInstruction();
   } else {
     // Все уровни пройдены — парные сравнения
     openPairScreen();
